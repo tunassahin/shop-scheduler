@@ -177,3 +177,11 @@ def test_from_routes_errors():
         from_routes({"machines": ["saw"], "jobs": [{"name": "x", "route": [["lathe", 5]]}]})
     i = from_routes({"machines": ["saw", "lathe"], "jobs": [{"name": "x", "route": [["lathe", 5], ["saw", 2]]}]})
     assert i.jobs == [[(1, 5), (0, 2)]] and i.due is None and i.names == ["x"]
+
+
+def test_from_routes_rounds_times_and_refuses_half_given_due_dates():
+    from jobshop import from_routes
+    i = from_routes({"machines": ["saw"], "jobs": [{"route": [["saw", 2.7]]}, {"route": [["saw", 2.5]]}, {"route": [["saw", 2.2]]}]})
+    assert [ops[0][1] for ops in i.jobs] == [3, 3, 2]                 # 2.7 used to become 2
+    with pytest.raises(ValueError, match="due date"):
+        from_routes({"machines": ["saw"], "jobs": [{"due": 5, "route": [["saw", 1]]}, {"route": [["saw", 1]]}]})

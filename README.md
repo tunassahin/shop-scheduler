@@ -61,7 +61,7 @@ pip install -r requirements.txt
 python example.py
 python -m jobshop examples/ft06.txt --tabu
 python -m jobshop examples/workshop.json --rule EDD --tabu --objective tardiness
-pytest                         # 168 tests, ~20 s
+pytest                         # 169 tests, ~20 s
 python docs/make_figures.py    # regenerate the figure
 pip install ortools && python tools/make_fixtures.py   # re-derive the optima (only for the tests' data)
 ```

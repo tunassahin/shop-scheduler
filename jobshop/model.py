@@ -12,6 +12,7 @@ on tunasahin.com) can be a line-by-line port.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 
@@ -175,15 +176,19 @@ def is_feasible(sched: Schedule) -> bool:
 
 
 def from_routes(spec: dict) -> Instance:
-    """An instance from named machines and routes, as in examples/workshop.json."""
+    """An instance from named machines and routes, as in examples/workshop.json.
+    Times are rounded to whole units: the schedule works in integers."""
     machines = list(spec["machines"])
     idx = {m: i for i, m in enumerate(machines)}
     jobs, due, names = [], [], []
     for job in spec["jobs"]:
         try:
-            jobs.append([(idx[m], int(p)) for m, p in job["route"]])
+            jobs.append([(idx[m], math.floor(float(p) + 0.5)) for m, p in job["route"]])
         except KeyError as e:
             raise ValueError(f"{job.get('name', '?')}: unknown machine {e}") from None
         names.append(job.get("name", f"job {len(names)}"))
-        due.append(job["due"]) if "due" in job else None
-    return Instance(jobs, due if len(due) == len(jobs) else None, names, machines)
+        if job.get("due") is not None:
+            due.append(job["due"])
+    if due and len(due) < len(jobs):
+        raise ValueError("some jobs have a due date and some do not: give one to every job or to none")
+    return Instance(jobs, due or None, names, machines)
