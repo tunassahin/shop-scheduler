@@ -1,0 +1,16 @@
+{
+  "note": "A small machine shop's day: ten jobs, five machines, times and due dates in minutes from the start of the first shift.",
+  "machines": ["saw", "lathe", "mill", "drill", "inspection"],
+  "jobs": [
+    {"name": "shaft",         "due": 300, "route": [["saw", 15], ["lathe", 90], ["mill", 30], ["inspection", 15]]},
+    {"name": "bracket",       "due": 480, "route": [["saw", 10], ["mill", 120], ["drill", 25], ["inspection", 10]]},
+    {"name": "flange",        "due": 240, "route": [["saw", 20], ["lathe", 60], ["drill", 40], ["inspection", 15]]},
+    {"name": "housing",       "due": 720, "route": [["saw", 25], ["mill", 180], ["drill", 45], ["inspection", 20]]},
+    {"name": "pins (batch)",  "due": 180, "route": [["saw", 10], ["lathe", 45], ["inspection", 10]]},
+    {"name": "plate",         "due": 400, "route": [["saw", 15], ["mill", 60], ["drill", 60], ["inspection", 10]]},
+    {"name": "spacers",       "due": 360, "route": [["saw", 10], ["lathe", 75], ["inspection", 15]]},
+    {"name": "gear blank",    "due": 600, "route": [["saw", 20], ["lathe", 80], ["mill", 90], ["drill", 20], ["inspection", 15]]},
+    {"name": "cover",         "due": 270, "route": [["saw", 10], ["mill", 45], ["drill", 15], ["inspection", 10]]},
+    {"name": "fixture",       "due": 840, "route": [["saw", 30], ["mill", 150], ["drill", 30], ["lathe", 40], ["inspection", 20]]}
+  ]
+}
