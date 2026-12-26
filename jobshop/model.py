@@ -16,6 +16,9 @@ import math
 from dataclasses import dataclass, field
 
 
+MAX_MACHINES, MAX_TIME = 10_000, 10 ** 9          # more than any shop has; beyond that the file is damaged
+
+
 @dataclass
 class Instance:
     jobs: list[list[tuple[int, int]]]          # job -> [(machine, time), ...]
@@ -30,8 +33,12 @@ class Instance:
             for m, p in ops:
                 if m < 0 or p < 0:
                     raise ValueError(f"job {j}: machines and times must be non-negative")
+                if m >= MAX_MACHINES or p > MAX_TIME:
+                    raise ValueError(f"job {j}: machine {m} or time {p} is too large to be real")
         if self.due is not None and len(self.due) != len(self.jobs):
             raise ValueError("one due date per job")
+        if self.due is not None and not all(isinstance(d, (int, float)) and abs(d) <= MAX_TIME for d in self.due):
+            raise ValueError("a due date is not a usable number")
 
     @property
     def n_jobs(self) -> int:
@@ -62,6 +69,8 @@ def parse_standard(text: str) -> Instance:
     rows = [r for r in rows if r]
     if not rows:
         raise ValueError("empty instance")
+    if len(rows[0]) < 2:
+        raise ValueError("the first line must be 'n_jobs n_machines'")
     n, m = int(rows[0][0]), int(rows[0][1])
     if len(rows) < n + 1:
         raise ValueError(f"expected {n} job lines, found {len(rows) - 1}")
@@ -178,6 +187,13 @@ def is_feasible(sched: Schedule) -> bool:
 def from_routes(spec: dict) -> Instance:
     """An instance from named machines and routes, as in examples/workshop.json.
     Times are rounded to whole units: the schedule works in integers."""
+    try:
+        return _from_routes(spec)
+    except (TypeError, AttributeError, OverflowError, KeyError):
+        raise ValueError("the file needs 'machines' (names) and 'jobs', each with a 'route' of [machine, time] pairs") from None
+
+
+def _from_routes(spec: dict) -> Instance:
     machines = list(spec["machines"])
     idx = {m: i for i, m in enumerate(machines)}
     jobs, due, names = [], [], []

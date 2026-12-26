@@ -185,3 +185,23 @@ def test_from_routes_rounds_times_and_refuses_half_given_due_dates():
     assert [ops[0][1] for ops in i.jobs] == [3, 3, 2]                 # 2.7 used to become 2
     with pytest.raises(ValueError, match="due date"):
         from_routes({"machines": ["saw"], "jobs": [{"due": 5, "route": [["saw", 1]]}, {"route": [["saw", 1]]}]})
+
+
+@pytest.mark.parametrize("route", [[["saw", float("inf")]], [["saw", float("nan")]], [["saw", 1e300]], [["saw", None]], [["saw"]], 5, None, "saw", [5]])
+def test_a_damaged_route_is_refused(route):
+    from jobshop import from_routes
+    with pytest.raises(ValueError):
+        from_routes({"machines": ["saw"], "jobs": [{"route": route}]})
+
+
+def test_a_damaged_file_is_refused(capsys, tmp_path):
+    from jobshop import from_routes, parse_standard
+    from jobshop.__main__ import main
+    for spec in ({}, [], None, {"machines": 3, "jobs": []}, {"machines": ["saw"], "jobs": [{"due": "soon", "route": [["saw", 1]]}]}):
+        with pytest.raises(ValueError):
+            from_routes(spec)
+    for text in ("1", "1 2000000000\n1999999999 5"):                  # the second would need a list of 2 billion machines
+        with pytest.raises(ValueError):
+            parse_standard(text)
+    (tmp_path / "x.json").write_text("{")
+    assert main([str(tmp_path / "x.json")]) == 2 and main(["nothing.txt"]) == 2

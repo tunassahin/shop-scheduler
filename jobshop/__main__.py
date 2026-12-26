@@ -22,8 +22,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--objective", default="makespan", choices=["makespan", "tardiness"])
     p.add_argument("--iterations", type=int, default=3000)
     a = p.parse_args(argv)
-    text = open(a.file).read()
-    inst = from_routes(json.loads(text)) if a.file.endswith(".json") else parse_standard(text)
+    try:
+        text = open(a.file).read()
+        inst = from_routes(json.loads(text)) if a.file.endswith(".json") else parse_standard(text)
+    except (OSError, ValueError) as e:
+        print(e, file=sys.stderr)
+        return 2
     s = dispatch(inst, a.rule)
     if a.tabu:
         s, hist = tabu_search(inst, s, a.iterations, objective=a.objective)
